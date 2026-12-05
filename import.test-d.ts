@@ -2,7 +2,7 @@ import { expectNotAssignable, expectType } from 'tsd';
 
 import { IncomingMessage, ServerResponse } from 'http';
 import pino from 'pino';
-import pinoHttp, { GenReqId, HttpLogger } from '.';
+import pinoHttp, { GenReqId, HttpLogger, startTime, StdSerializers } from '.';
 import { pinoHttp as pinoHttpNamed } from '.';
 import * as pinoHttpStar from '.';
 import pinoHttpCjsImport = require ('.');
@@ -22,6 +22,9 @@ expectType<HttpLogger>(pinoHttpStar.default());
 expectType<HttpLogger>(pinoHttpStar.pinoHttp());
 expectType<HttpLogger>(pinoHttpCjsImport.default());
 expectType<HttpLogger>(pinoHttpCjsImport.pinoHttp());
+expectType<HttpLogger>(pinoHttpCjsImport());
+expectType<StdSerializers>(pinoHttpCjsImport.stdSerializers);
+expectType<typeof startTime>(pinoHttpCjsImport.startTime);
 expectType<any>(pinoHttpCjs());
 expectType<any>(pinoHttpCjsNamed());
 

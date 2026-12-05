@@ -16,13 +16,13 @@ declare function PinoHttp<IM = IncomingMessage, SR = ServerResponse, CustomLevel
 
 declare function PinoHttp<IM = IncomingMessage, SR = ServerResponse>(stream?: pino.DestinationStream): HttpLogger<IM, SR>;
 
-export interface HttpLogger<IM = IncomingMessage, SR = ServerResponse, CustomLevels extends string = never> {
+interface HttpLogger<IM = IncomingMessage, SR = ServerResponse, CustomLevels extends string = never> {
     (req: IM, res: SR, next?: () => void): void;
     logger: pino.Logger<CustomLevels>;
 }
-export type ReqId = number | string;
+type ReqId = number | string;
 
-export interface Options<IM = IncomingMessage, SR = ServerResponse, CustomLevels extends string = never> extends pino.LoggerOptions {
+interface Options<IM = IncomingMessage, SR = ServerResponse, CustomLevels extends string = never> extends pino.LoggerOptions {
     logger?: pino.Logger<CustomLevels> | undefined;
     genReqId?: GenReqId<IM, SR> | undefined;
     useLevel?: pino.LevelWithSilent | CustomLevels | undefined;
@@ -42,15 +42,15 @@ export interface Options<IM = IncomingMessage, SR = ServerResponse, CustomLevels
     quietResLogger?: boolean | undefined;
 }
 
-export interface GenReqId<IM = IncomingMessage, SR = ServerResponse> {
+interface GenReqId<IM = IncomingMessage, SR = ServerResponse> {
     (req: IM, res: SR): ReqId;
 }
 
-export interface AutoLoggingOptions<IM = IncomingMessage> {
+interface AutoLoggingOptions<IM = IncomingMessage> {
     ignore?: ((req: IM) => boolean);
 }
 
-export interface CustomAttributeKeys {
+interface CustomAttributeKeys {
     req?: string | undefined;
     res?: string | undefined;
     err?: string | undefined;
@@ -58,24 +58,41 @@ export interface CustomAttributeKeys {
     responseTime?: string | undefined;
 }
 
-export interface StdSerializers {
+interface StdSerializers {
     err: typeof err;
     req: typeof req;
     res: typeof res;
 }
 
-export interface StdSerializedResults {
+interface StdSerializedResults {
     err: SerializedError;
     req: SerializedRequest;
     res: SerializedResponse;
 }
 
-export default PinoHttp;
-export { PinoHttp as pinoHttp };
+declare const startTime: unique symbol;
 
-export const startTime: unique symbol;
+declare const stdSerializers: StdSerializers;
 
-export const stdSerializers: StdSerializers;
+// logger.js sets module.exports to the function itself, with `default` and `pinoHttp` aliases
+declare namespace PinoHttp {
+    export {
+        HttpLogger,
+        ReqId,
+        Options,
+        GenReqId,
+        AutoLoggingOptions,
+        CustomAttributeKeys,
+        StdSerializers,
+        StdSerializedResults,
+        startTime,
+        stdSerializers,
+        PinoHttp as default,
+        PinoHttp as pinoHttp,
+    };
+}
+
+export = PinoHttp;
 
 declare module "http" {
     interface IncomingMessage {
