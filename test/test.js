@@ -90,6 +90,54 @@ test('stream in options', function (t, end) {
   })
 })
 
+function requestOnce (t, logger) {
+  return new Promise((resolve, reject) => {
+    setup(t, logger, function (err, server) {
+      if (err) return reject(err)
+      doGet(server, '/', function (res) {
+        res.resume()
+        res.on('end', resolve)
+      })
+    })
+  })
+}
+
+test('pino.destination() as the only argument keeps the serializers', async function (t) {
+  const { mkdtempSync, readFileSync, rmSync } = require('node:fs')
+  const { tmpdir } = require('node:os')
+  const dir = mkdtempSync(join(tmpdir(), 'pino-http-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const file = join(dir, 'log')
+
+  await requestOnce(t, pinoHttp(pino.destination({ dest: file, sync: true })))
+
+  const line = JSON.parse(readFileSync(file, 'utf8').split('\n')[0])
+  assert.equal(line.msg, DEFAULT_REQUEST_COMPLETED_MSG)
+  assert.deepEqual(Object.keys(line.req).sort(), ['headers', 'id', 'method', 'remoteAddress', 'remotePort', 'url'])
+  assert.equal(line.res.statusCode, 200)
+})
+
+test('an object with a write method as the only argument', async function (t) {
+  const lines = []
+
+  await requestOnce(t, pinoHttp({ write (msg) { lines.push(JSON.parse(msg)) } }))
+
+  assert.equal(lines.length, 1)
+  assert.equal(lines[0].msg, DEFAULT_REQUEST_COMPLETED_MSG)
+  assert.equal(lines[0].req.method, 'GET')
+})
+
+test('pino.multistream() as the only argument', async function (t) {
+  const lines = []
+  const dest = { write (msg) { lines.push(JSON.parse(msg)) } }
+
+  await requestOnce(t, pinoHttp(pino.multistream([{ stream: dest }])))
+
+  assert.equal(lines.length, 1)
+  assert.equal(lines[0].msg, DEFAULT_REQUEST_COMPLETED_MSG)
+  assert.equal(lines[0].req.method, 'GET')
+})
+
 test('add transport.caller information when missing', function () {
   const options = {
     transport: {

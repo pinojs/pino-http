@@ -7,7 +7,10 @@ const startTime = Symbol('startTime')
 const reqObject = Symbol('reqObject')
 
 function pinoLogger (opts, stream) {
-  if (opts && opts._writableState) {
+  // A destination passed as the only argument: a Node.js stream, a SonicBoom
+  // (pino.destination()) or any object with a write() method, such as
+  // pino.multistream()
+  if (opts && (opts.writable || opts._writableState || typeof opts.write === 'function')) {
     stream = opts
     opts = null
   }
