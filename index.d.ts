@@ -37,7 +37,7 @@ export interface Options<IM = IncomingMessage, SR = ServerResponse, CustomLevels
     customErrorObject?: ((req: IM, res: SR, error: Error, val: any) => any) | undefined;
     customAttributeKeys?: CustomAttributeKeys | undefined;
     wrapSerializers?: boolean | undefined;
-    customProps?: ((req: IM, res: SR) => object) | undefined;
+    customProps?: object | ((req: IM, res: SR) => object) | undefined;
     quietReqLogger?: boolean | undefined;
     quietResLogger?: boolean | undefined;
 }

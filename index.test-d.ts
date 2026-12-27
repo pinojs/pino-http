@@ -62,8 +62,11 @@ pinoHttp({ customLogLevel: (req: IncomingMessage, res: ServerResponse, error: Er
 pinoHttp<CustomRequest, CustomResponse>({ customLogLevel: (req: CustomRequest, res: CustomResponse, error: Error | undefined) => error ? 'error' : 'info' });
 
 // #customProps
+pinoHttp({ customProps: { key1: 'value1', 'x-key-2': 'value2' } });
+pinoHttp<CustomRequest, CustomResponse>({ customProps: { key1: 'value1', context: 42 } });
 pinoHttp({ customProps: (req: IncomingMessage, res: ServerResponse) => ({ key1: 'value1', 'x-key-2': 'value2' }) });
 pinoHttp<CustomRequest, CustomResponse>({ customProps: (req: CustomRequest, res: CustomResponse) => ({ key1: 'value1', 'x-key-2': 'value2' }) });
+pinoHttp<CustomRequest, CustomResponse>({ customProps: (req, res) => ({ context: req.context + res.context }) });
 
 // #wrapSerializers
 pinoHttp({ wrapSerializers: false });
