@@ -27,7 +27,7 @@ export interface Options<IM = IncomingMessage, SR = ServerResponse, CustomLevels
     genReqId?: GenReqId<IM, SR> | undefined;
     useLevel?: pino.LevelWithSilent | CustomLevels | undefined;
     stream?: pino.DestinationStream | undefined;
-    autoLogging?: boolean | AutoLoggingOptions<IM> | undefined;
+    autoLogging?: boolean | AutoLoggingOptions<IM, SR> | undefined;
     customLogLevel?: ((req: IM, res: SR, error?: Error) => pino.LevelWithSilent | CustomLevels) | undefined;
     customReceivedMessage?: ((req: IM, res: SR) => string) | undefined;
     customSuccessMessage?: ((req: IM, res: SR, responseTime: number) => string) | undefined;
@@ -46,8 +46,8 @@ export interface GenReqId<IM = IncomingMessage, SR = ServerResponse> {
     (req: IM, res: SR): ReqId;
 }
 
-export interface AutoLoggingOptions<IM = IncomingMessage> {
-    ignore?: ((req: IM) => boolean);
+export interface AutoLoggingOptions<IM = IncomingMessage, SR = ServerResponse> {
+    ignore?: ((req: IM, res: SR) => boolean);
 }
 
 export interface CustomAttributeKeys {

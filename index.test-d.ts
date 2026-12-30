@@ -40,6 +40,8 @@ pinoHttp({ transport: { target: 'pino-pretty', options: { colorize: true } } });
 pinoHttp({ autoLogging: false });
 pinoHttp({ autoLogging: { ignore: (req: IncomingMessage) => req.headers['user-agent'] === 'ELB-HealthChecker/2.0' } });
 pinoHttp<CustomRequest>({ autoLogging: { ignore: (req: CustomRequest) => req.headers['user-agent'] === 'ELB-HealthChecker/2.0' } });
+pinoHttp({ autoLogging: { ignore: (req, res) => res.statusCode < 400 } });
+pinoHttp<CustomRequest, CustomResponse>({ autoLogging: { ignore: (req, res) => req.context === res.context } });
 
 // #customSuccessMessage
 pinoHttp({ customSuccessMessage: (req: IncomingMessage, res: ServerResponse) => 'Success' });
